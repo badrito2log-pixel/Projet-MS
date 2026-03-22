@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>BuroTech SA — Dashboard Logistique T6</title>
+  <link rel="stylesheet" href="style.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+</head>
+<body>
+
+<!-- ICON SIDEBAR -->
+<aside class="isb">
+  <div class="isb-logo">
+    <svg viewBox="0 0 32 32"><rect x="1" y="1" width="13" height="13" rx="2" fill="#2D9CDB"/><rect x="18" y="1" width="13" height="13" rx="2" fill="#F72585" opacity=".85"/><rect x="1" y="18" width="13" height="13" rx="2" fill="#F72585" opacity=".5"/><rect x="18" y="18" width="13" height="13" rx="2" fill="#2D9CDB" opacity=".5"/></svg>
+  </div>
+  <nav class="isb-nav">
+    <button class="ib active" data-p="overview" title="Vue d'ensemble"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></button>
+    <button class="ib" data-p="couts" title="Coûts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10h12M4 14h12M19.5 6.5A8 8 0 1 0 19.5 17.5"/></svg></button>
+    <button class="ib" data-p="scenarios" title="Scénarios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></button>
+    <button class="ib" data-p="optilog" title="OptiLog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></button>
+    <button class="ib" data-p="import" title="Import Excel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></button>
+  </nav>
+  <div class="isb-btm">
+    <button class="ib" id="btn-pdf" title="PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></button>
+    <button class="ib" title="Paramètres"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="mwrap">
+
+  <!-- TOPNAV -->
+  <header class="tnav">
+    <div class="tn-l">
+      <span class="tn-brand">BuroTech SA</span>
+      <span class="tn-sep">·</span>
+      <span class="tn-sub" id="tn-lbl">Vue d'ensemble</span>
+    </div>
+    <nav class="tn-tabs">
+      <button class="tt active" data-p="overview">Vue d'ensemble</button>
+      <button class="tt" data-p="couts">Coûts</button>
+      <button class="tt" data-p="scenarios">Scénarios &amp; ROI</button>
+      <button class="tt" data-p="optilog">OptiLog</button>
+      <button class="tt" data-p="import">Import Excel</button>
+    </nav>
+    <div class="tn-r">
+      <span class="tn-date" id="tn-date"></span>
+      <div class="tn-live"><span class="ldot"></span>LIVE</div>
+      <button class="tn-ib" id="btn-import" title="Importer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></button>
+      <div class="tn-av">B</div>
+      <input type="file" id="file-input" accept=".xlsx,.xls" hidden/>
+    </div>
+  </header>
+
+  <!-- BANNERS -->
+  <div id="bn-err" class="bn bn-e" hidden><span id="bn-etxt"></span><button onclick="this.parentElement.hidden=true">×</button></div>
+  <div id="bn-ok"  class="bn bn-s" hidden><span id="bn-otxt"></span><button onclick="this.parentElement.hidden=true">×</button></div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- ══ PAGE : VUE D'ENSEMBLE ══ -->
+    <section class="page active" id="page-overview">
+      <div class="krow">
+        <div class="kc kc-b"><div class="kc-lbl">CA Total</div><div class="kc-val">2 531,6<em>M€</em></div><div class="kc-sub">Projections 20yy+3</div><svg class="kc-wave" viewBox="0 0 100 28"><polyline points="0,20 15,12 30,18 45,8 60,14 75,5 90,10 100,7" stroke="#2D9CDB" stroke-width="2" fill="none"/></svg></div>
+        <div class="kc kc-p"><div class="kc-lbl">ROI Scénario S2</div><div class="kc-val">2,35<em>ans</em></div><div class="kc-sub">Objectif &lt; 3 ans ✓</div><svg class="kc-wave" viewBox="0 0 100 28"><polyline points="0,25 20,18 35,22 50,10 65,15 80,8 100,5" stroke="#F72585" stroke-width="2" fill="none"/></svg></div>
+        <div class="kc kc-t"><div class="kc-lbl">Gains Annuels S2</div><div class="kc-val">685,7<em>K€/an</em></div><div class="kc-sub">EDI + RH + OPEX</div><svg class="kc-wave" viewBox="0 0 100 28"><polyline points="0,22 20,15 40,20 55,10 70,16 85,6 100,3" stroke="#0CC0B4" stroke-width="2" fill="none"/></svg></div>
+        <div class="kc kc-o"><div class="kc-lbl">CAPEX S2</div><div class="kc-val">1 609,6<em>K€</em></div><div class="kc-sub">vs S1: 1 875 · S3: 2 807</div><svg class="kc-wave" viewBox="0 0 100 28"><polyline points="0,18 25,22 45,12 60,18 75,8 90,13 100,10" stroke="#F59E0B" stroke-width="2" fill="none"/></svg></div>
+        <div class="kc kc-v"><div class="kc-lbl">OTD Taux service</div><div class="kc-val">98,5<em>%</em></div><div class="kc-sub">Exigence CDC OTIF</div><svg class="kc-wave" viewBox="0 0 100 28"><polyline points="0,28 30,24 50,26 65,20 80,22 90,18 100,15" stroke="#8B5CF6" stroke-width="2" fill="none"/></svg></div>
+        <div class="kc kc-g"><div class="kc-lbl">Score S2</div><div class="kc-val">7,80<em>/10</em></div><div class="kc-sub">1er rang multicritères</div><svg class="kc-wave" viewBox="0 0 100 28"><polyline points="0,20 15,14 30,18 50,6 65,12 80,4 100,2" stroke="#10B981" stroke-width="2" fill="none"/></svg></div>
+      </div>
+
+      <div class="cgrid">
+        <div class="card c2"><div class="ch"><span class="ct">CA par Usine de Production (M€)</span><span class="cb">20yy+3</span></div><div class="cb-body"><canvas id="ch-usines"></canvas></div></div>
+        <div class="card c1"><div class="ch"><span class="ct">CA par Pays</span></div><div class="cb-body dw"><canvas id="ch-pays"></canvas><div class="dc"><b>9</b><small>marchés</small></div></div></div>
+        <div class="card c1"><div class="ch"><span class="ct">Amont vs Aval</span></div><div class="cb-body dw"><canvas id="ch-amontaval"></canvas><div class="dc"><b>51 739</b><small>K€</small></div></div></div>
+      </div>
+
+      <div class="cgrid">
+        <div class="card c2"><div class="ch"><span class="ct">CA par Gamme (M€)</span><select id="sel-gamme" class="psel"><option value="all">Toutes gammes</option><option value="Sièges">Sièges</option><option value="Rangements">Rangements</option><option value="Bureaux">Bureaux</option><option value="Panneaux">Panneaux</option><option value="Accessoires">Accessoires</option><option value="Technologies">Technologies</option></select></div><div class="cb-body"><canvas id="ch-gammes"></canvas></div></div>
+        <div class="card c1"><div class="ch"><span class="ct">Score Multicritères</span></div><div class="cb-body"><canvas id="ch-scores"></canvas></div></div>
+      </div>
+
+      <!-- Ligne 3 : Performance + ETP + OptiLog -->
+      <div class="cgrid">
+        <div class="card c2" id="perf-card">
+          <div class="ch">
+            <span class="ct">Performance Opérationnelle</span>
+            <select id="sel-perf" class="psel">
+              <option value="0">OTD — Taux de service</option>
+              <option value="1">TRS — Rendement usines</option>
+              <option value="2">NC Clients — Cible &lt; 1 %</option>
+              <option value="3">SAP WM — Couverture SI</option>
+              <option value="4">RF — Traçabilité S2</option>
+              <option value="5">NC Fourn. — Cible &lt; 1,5 %</option>
+            </select>
+          </div>
+          <div id="perf-wrap"></div>
+        </div>
+        <div class="card c1"><div class="ch"><span class="ct">ETP S1 → S2 → S3</span></div><div class="cb-body"><canvas id="ch-etp"></canvas></div></div>
+        <div class="card c1"><div class="ch"><span class="ct">OptiLog Volume</span></div><div class="cb-body dw"><canvas id="ch-optsplit"></canvas><div class="dc"><b>863K</b><small>UVC</small></div></div></div>
+      </div>
+    </section>
+
+    <!-- ══ PAGE : COÛTS ══ -->
+    <section class="page" id="page-couts">
+      <div class="krow">
+        <div class="kc kc-b"><div class="kc-lbl">Amont T2→S2</div><div class="kc-val">4 218→3 925</div><div class="kc-sub">−293 K€/an</div></div>
+        <div class="kc kc-p"><div class="kc-lbl">CAPEX S2</div><div class="kc-val">1 609,6<em>K€</em></div><div class="kc-sub">Objectif &lt; 2 000 K€ ✓</div></div>
+        <div class="kc kc-t"><div class="kc-lbl">OPEX S2 / an</div><div class="kc-val">433,1<em>K€</em></div><div class="kc-sub">vs 471,5 S1 → −38,4</div></div>
+        <div class="kc kc-o"><div class="kc-lbl">NC Clients</div><div class="kc-val">1 728<em>K€</em></div><div class="kc-sub">Cible S2 : 1 599 K€</div></div>
+        <div class="kc kc-v"><div class="kc-lbl">OptiLog 3PL</div><div class="kc-val">6 020<em>K€</em></div><div class="kc-sub">Maîtrise ≤ 6 500 K€</div></div>
+        <div class="kc kc-g"><div class="kc-lbl">Économie RH S2</div><div class="kc-val">517,3<em>K€</em></div><div class="kc-sub">−13,6 ETP vs S1</div></div>
+      </div>
+      <div class="cgrid">
+        <div class="card c2"><div class="ch"><span class="ct">Structure des coûts logistiques (K€)</span></div><div class="cb-body tall"><canvas id="ch-couts"></canvas></div></div>
+        <div class="card c1"><div class="ch"><span class="ct">Amont / Aval</span></div><div class="cb-body dw"><canvas id="ch-amontaval2"></canvas><div class="dc"><b>51 739</b><small>K€</small></div></div></div>
+      </div>
+      <div class="card cfull">
+        <div class="ch"><span class="ct">Grille des coûts par usine (K€) — Annexe 11</span><input type="text" class="csearch" id="s-costs" placeholder="Rechercher…"/></div>
+        <div class="tscroll"><table class="ltbl" id="tbl-costs"><thead><tr><th class="srt" data-s="label">Poste</th><th class="srt num" data-s="str">Strasbourg</th><th class="srt num" data-s="lyo">Lyon</th><th class="srt num" data-s="nan">Nantes</th><th class="srt num" data-s="mun">Munich</th><th class="srt num" data-s="han">Hanovre</th><th class="srt num" data-s="mad">Madrid</th><th class="srt num" data-s="por">Porto</th><th class="srt num" data-s="opt">OptiLog</th><th class="srt num" data-s="tot">Total K€</th><th class="srt num" data-s="pct">Part %</th></tr></thead><tbody id="tb-costs"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- ══ PAGE : SCÉNARIOS ══ -->
+    <section class="page" id="page-scenarios">
+      <div class="reco-bar"><div class="rb-star">★</div><div class="rb-txt"><strong>Scénario S2 PERFORMANT retenu — SAP/R3 WM + RF + EDI</strong><span>Score 7,80/10 · ROI 2,35 ans · Gains 685,7 K€/an · Déploiement 10 mois</span></div><div class="rb-chips"><span class="chip cb">CAPEX 1 610 K€</span><span class="chip cg">ROI 2,35 ans</span><span class="chip cp">Score 7,80/10</span></div></div>
+      <div class="krow">
+        <div class="kc kc-b"><div class="kc-lbl">S1 Manuel</div><div class="kc-val">5,64<em>/10</em></div><div class="kc-sub">CAPEX 1 875 · ROI 14,4 ans</div></div>
+        <div class="kc kc-g"><div class="kc-lbl">S2 Performant ★</div><div class="kc-val">7,80<em>/10</em></div><div class="kc-sub">CAPEX 1 610 · ROI 2,35 ans</div></div>
+        <div class="kc kc-p"><div class="kc-lbl">S3 Excellence</div><div class="kc-val">6,10<em>/10</em></div><div class="kc-sub">CAPEX 2 807 · ROI 2,27 ans</div></div>
+        <div class="kc kc-t"><div class="kc-lbl">ETP S2</div><div class="kc-val">82,3<em>ETP</em></div><div class="kc-sub">vs 95,9 S1 · −517 K€/an</div></div>
+        <div class="kc kc-o"><div class="kc-lbl">Gains S2/an</div><div class="kc-val">685,7<em>K€</em></div><div class="kc-sub">EDI 130+RH 517+OPEX 38</div></div>
+        <div class="kc kc-v"><div class="kc-lbl">Déploiement S2</div><div class="kc-val">10<em>mois</em></div><div class="kc-sub">Avant fermeture Nantes</div></div>
+      </div>
+      <div class="cgrid">
+        <div class="card c2"><div class="ch"><span class="ct">Comparatif CAPEX · OPEX · Personnel · Gains (K€)</span><span class="cb">T3 &amp; T4</span></div><div class="cb-body"><canvas id="ch-scen"></canvas></div></div>
+        <div class="card c1"><div class="ch"><span class="ct">Radar Multicritères</span></div><div class="cb-body"><canvas id="ch-radar"></canvas></div></div>
+      </div>
+      <div class="card cfull">
+        <div class="ch"><span class="ct">Matrice de choix pondérée — Scoring T6</span></div>
+        <div class="tscroll"><table class="ltbl" id="tbl-scoring"><thead><tr><th>Critère</th><th class="num">Poids</th><th class="num">S1 Note</th><th class="num">S1 Score</th><th class="num s2col">S2 Note ★</th><th class="num s2col">S2 Score ★</th><th class="num">S3 Note</th><th class="num">S3 Score</th></tr></thead><tbody id="tb-scoring"></tbody></table></div>
+      </div>
+      <div class="ff-row">
+        <div class="ffc ff-n"><div class="ffh">S1 — Manuel</div><div class="ffb"><div><p class="ffs fg">✅ Forces</p><ul><li>CAPEX le plus faible (1 875 K€)</li><li>Déploiement rapide ~7 mois</li><li>SAP WM = conformité CDC</li><li>Suppression OptiLog −6 020 K€</li></ul></div><div><p class="ffs fr">❌ Faiblesses</p><ul><li>Pas de RF = erreurs picking</li><li>Pas de traçabilité temps réel</li><li>OPEX le plus élevé (4 019 K€)</li><li>Pas d'EDI = saisies manuelles</li></ul></div></div></div>
+        <div class="ffc ff-h"><div class="ffh">★ S2 — Performant RETENU</div><div class="ffb"><div><p class="ffs fg">✅ Forces</p><ul><li>Meilleur CAPEX/performance</li><li>RF = zéro erreur picking</li><li>Traçabilité temps réel</li><li>EDI auto −130 K€/an</li><li>−15% ETP = −560 K€/an</li><li>ROI &lt; 3 mois vs situation actuelle</li></ul></div><div><p class="ffs fr">❌ Faiblesses</p><ul><li>CAPEX supérieur à S1 (+270 K€)</li><li>Déploiement 10 mois</li><li>EDI limité à 10 clients</li></ul></div></div></div>
+        <div class="ffc ff-n"><div class="ffh">S3 — Excellence</div><div class="ffb"><div><p class="ffs fg">✅ Forces</p><ul><li>OPEX le plus bas (2 940 K€)</li><li>−30% ETP = −1 158 K€/an</li><li>RFID inventaire permanent</li><li>AGV = productivité max</li></ul></div><div><p class="ffs fr">❌ Faiblesses</p><ul><li>CAPEX le plus élevé (2 807 K€)</li><li>Déploiement 14 mois</li><li>Complexité AGV/RFID</li></ul></div></div></div>
+      </div>
+    </section>
+
+    <!-- ══ PAGE : OPTILOG ══ -->
+    <section class="page" id="page-optilog">
+      <div class="krow">
+        <div class="kc kc-b"><div class="kc-lbl">Manufacturés Internet</div><div class="kc-val">195 841<em>UVC</em></div><div class="kc-sub">CA : 116,4 M€</div></div>
+        <div class="kc kc-p"><div class="kc-lbl">Accessoires tous canaux</div><div class="kc-val">667 814<em>UVC</em></div><div class="kc-sub">CA : 110,0 M€</div></div>
+        <div class="kc kc-g"><div class="kc-lbl">Total OptiLog</div><div class="kc-val">863 655<em>UVC</em></div><div class="kc-sub">CA : 226,4 M€</div></div>
+        <div class="kc kc-t"><div class="kc-lbl">UM Stockage PF</div><div class="kc-val">4 345<em>UM</em></div><div class="kc-sub">Surface : 2 869 m²</div></div>
+        <div class="kc kc-o"><div class="kc-lbl">UT à distribuer</div><div class="kc-val">3 674<em>UT</em></div><div class="kc-sub">73 199 UM totales</div></div>
+        <div class="kc kc-v"><div class="kc-lbl">Coût OptiLog T2</div><div class="kc-val">6 020<em>K€</em></div><div class="kc-sub">Maîtrise ≤ 6 500 K€</div></div>
+      </div>
+      <div class="cgrid">
+        <div class="card c1"><div class="ch"><span class="ct">Répartition OptiLog</span></div><div class="cb-body dw"><canvas id="ch-optd"></canvas><div class="dc"><b>863K</b><small>UVC</small></div></div></div>
+        <div class="card c2"><div class="ch"><span class="ct">Volumes par produit — Canal Internet (UVC)</span></div><div class="cb-body"><canvas id="ch-optm"></canvas></div></div>
+      </div>
+      <div class="card cfull">
+        <div class="ch"><span class="ct">Détail produits canal Internet</span><input type="text" class="csearch" id="s-opt" placeholder="Rechercher…"/></div>
+        <div class="tscroll"><table class="ltbl" id="tbl-opt"><thead><tr><th class="srt" data-s="produit">Produit</th><th class="srt num" data-s="france">France</th><th class="srt num" data-s="allemagne">Allemagne</th><th class="srt num" data-s="espagne">Espagne</th><th class="srt num" data-s="irlande">Irlande</th><th class="srt num" data-s="total_qty">Total UVC</th><th class="srt num" data-s="ca">CA M€</th><th class="srt num" data-s="pvu">PVU €</th></tr></thead><tbody id="tb-opt"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- ══ PAGE : IMPORT ══ -->
+    <section class="page" id="page-import">
+      <div class="imp-drop" id="drop-area">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" width="48" height="48"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <h3>Glissez votre fichier Excel ici</h3>
+        <p>ou <button class="lbtn" onclick="document.getElementById('file-input').click()">parcourez vos fichiers</button></p>
+        <p class="imp-hint">Colonnes : Produit · Quantité · Date · Stock · Commandes · Livré · Délai</p>
+      </div>
+      <div id="imp-res" hidden>
+        <div class="krow">
+          <div class="kc kc-b"><div class="kc-lbl">Taux de Service</div><div class="kc-val" id="i-srv">—</div><div class="kc-sub">Lignes livrées</div></div>
+          <div class="kc kc-p"><div class="kc-lbl">Taux de Rupture</div><div class="kc-val" id="i-rup">—</div><div class="kc-sub">Non livrées</div></div>
+          <div class="kc kc-t"><div class="kc-lbl">Stock Moyen</div><div class="kc-val" id="i-stk">—</div><div class="kc-sub">Unités</div></div>
+          <div class="kc kc-o"><div class="kc-lbl">Rotation Stocks</div><div class="kc-val" id="i-rot">—</div><div class="kc-sub">QTY/Stock moy</div></div>
+          <div class="kc kc-v"><div class="kc-lbl">Délai Moyen</div><div class="kc-val" id="i-del">—</div><div class="kc-sub">Jours</div></div>
+          <div class="kc kc-g"><div class="kc-lbl">Nb Lignes</div><div class="kc-val" id="i-nb">—</div><div class="kc-sub">Importées</div></div>
+        </div>
+        <div class="cgrid">
+          <div class="card c2"><div class="ch"><span class="ct">Livraisons dans le temps</span><div style="display:flex;gap:6px;align-items:center"><select id="i-sel" class="psel"><option value="all">Tous produits</option></select><input type="date" id="i-from" class="pdate"/><span>→</span><input type="date" id="i-to" class="pdate"/></div></div><div class="cb-body"><canvas id="ch-itime"></canvas></div></div>
+          <div class="card c1"><div class="ch"><span class="ct">Types produits</span></div><div class="cb-body dw"><canvas id="ch-itypes"></canvas></div></div>
+        </div>
+        <div class="card cfull"><div class="ch"><span class="ct">Volumes par produit</span></div><div class="cb-body"><canvas id="ch-iprod"></canvas></div></div>
+        <div class="card cfull">
+          <div class="ch"><span class="ct">Données importées <small id="i-lbl"></small></span><input type="text" class="csearch" id="s-imp" placeholder="Rechercher…"/></div>
+          <div class="tscroll"><table class="ltbl" id="tbl-imp"><thead id="th-imp"></thead><tbody id="tb-imp"></tbody></table></div>
+          <div class="tpag" id="i-pag"></div>
+        </div>
+      </div>
+    </section>
+
+  </div><!-- /content -->
+</div><!-- /mwrap -->
+
+<div class="lmask" id="lmask" hidden><div class="lbox"><div class="lr lr1"></div><div class="lr lr2"></div><span>Chargement…</span></div></div>
+
+<script src="script.js"></script>
+</body>
+</html>
